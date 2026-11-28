@@ -88,6 +88,7 @@ public final class Sweeper: @unchecked Sendable {
         var bus = BatteryBus(serial: serial)
         var state = State.waitingForPSP
         var warnedAboutNoise = false
+        var warnedAboutLowLine = false
         func set(_ new: State) {
             if new != state { state = new; onEvent(.state(new)) }
         }
@@ -119,7 +120,7 @@ public final class Sweeper: @unchecked Sendable {
                 if lostSince == nil {
                     lostSince = Date()
                     set(.reconnecting)
-                    log(.warning, "The adapter disconnected. If this keeps happening, plug the PSP's charger in so the adapter does not have to power it.")
+                    log(.warning, "The adapter disconnected. If this keeps happening, power the PSP from the 4.2 V supply and its charger so the adapter does not have to power it.")
                 }
                 guard let back = waitForPort(until: lostSince!.addingTimeInterval(reconnectTimeout)) else {
                     if stopping { return }
@@ -143,7 +144,14 @@ public final class Sweeper: @unchecked Sendable {
                     log(.response, Self.describe(packet))
                 case .noise(let bytes):
                     log(.noise, "Noise: " + Self.hex(bytes, separator: " "))
-                    if !warnedAboutNoise {
+                    // A line pulled to 0 V reads as 00 bytes. Seen on a PSP-3000 powered only by its
+                    // charger: it held the data line low until 4.2 V was also on the + contact.
+                    if bytes.allSatisfy({ $0 == 0 }) {
+                        if !warnedAboutLowLine {
+                            warnedAboutLowLine = true
+                            log(.warning, Self.lowLineAdvice)
+                        }
+                    } else if !warnedAboutNoise {
                         warnedAboutNoise = true
                         log(.warning, "Received bytes that are not battery packets. If the PSP does not start, check the ground (−) and data contacts.")
                     }
@@ -163,6 +171,9 @@ public final class Sweeper: @unchecked Sendable {
         }
         return nil
     }
+
+    static let lowLineAdvice = "The data line is held at 0 V, so the PSP cannot talk. Put 4.2 V on the battery + contact "
+        + "(bench supply or charged Li-ion) as well as plugging in the charger, and check the 10 kΩ resistor from 3V3 to RX."
 
     static func hex<C: Collection>(_ bytes: C, separator: String = "") -> String where C.Element == UInt8 {
         bytes.map { String(format: "%02X", $0) }.joined(separator: separator)

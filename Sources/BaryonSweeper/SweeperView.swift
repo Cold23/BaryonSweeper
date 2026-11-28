@@ -46,8 +46,9 @@ struct SweeperView: View {
         } header: {
             Text("USB-TTL adapter")
         } footer: {
-            Text("TX connects to RX through the 1N4148 diode, stripe (cathode) toward TX. RX goes to the "
-                 + "battery data contact and GND to −. Power the PSP from its charger. See Help → Wiring Diagram.")
+            Text("TX connects to RX through the 1N4148 diode, stripe (cathode) toward TX, and a 10 kΩ resistor goes "
+                 + "from 3V3 to RX. RX goes to the middle (K) battery contact, GND to −. Put 4.2 V on + (bench supply or "
+                 + "Li-ion) and plug in the charger: both are needed. See Help → Wiring Diagram.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -213,8 +214,8 @@ struct Status {
         switch state {
         case nil, .stopped(error: nil):
             title = "Ready"
-            detail = "Put the Magic Memory Stick in the PSP, take its battery out and plug in the charger. "
-                + "Then click Start Service."
+            detail = "Put the Magic Memory Stick in the PSP, take its battery out, plug in the charger and connect "
+                + "4.2 V to the + contact. Then click Start Service."
             symbol = "powerplug"
         case .stopped(let error?):
             title = "Stopped"
@@ -227,8 +228,8 @@ struct Status {
             busy = true
         case .waitingForPSP:
             title = "Waiting for the PSP"
-            detail = "Touch the probes to the PSP's battery contacts. The PSP turns on by itself; "
-                + "do not press its power switch."
+            detail = "Connect −, K and + to the PSP's battery contacts and hold them steady. The PSP turns on by "
+                + "itself; do not press its power switch."
             symbol = "dot.radiowaves.left.and.right"
             color = .blue
         case .talking:
@@ -246,7 +247,7 @@ struct Status {
             color = .green
         case .reconnecting:
             title = "Adapter disconnected"
-            detail = "Waiting for it to come back. If this keeps happening, power the PSP from its charger."
+            detail = "Waiting for it to come back. If this keeps happening, power the PSP from the 4.2 V supply and its charger."
             symbol = "exclamationmark.triangle.fill"
             color = .orange
         }

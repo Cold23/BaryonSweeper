@@ -124,6 +124,23 @@ import Testing
         bus.send(bytes("5A020C97"))
         #expect(bus.read(8) == bytes("A50606123456783A"))
         #expect(recorder.lines.contains { $0.hasPrefix("Noise: ") })
+        #expect(!recorder.lines.contains(Sweeper.lowLineAdvice))
+    }
+
+    /// What a real PSP-3000 did with only the charger connected: one 00 byte as the data line
+    /// dropped to 0 V, then silence.
+    @Test func explainsADataLineHeldLow() throws {
+        let bus = try Bus()
+        let (sweeper, recorder) = try startSweeper(on: bus)
+        defer { sweeper.stop() }
+        _ = bus.read(Self.echoProbe.count)
+        #expect(recorder.wait(for: .waitingForPSP))
+
+        bus.send([0x00])
+        let deadline = Date().addingTimeInterval(2)
+        while Date() < deadline, !recorder.lines.contains(Sweeper.lowLineAdvice) { Thread.sleep(forTimeInterval: 0.01) }
+        #expect(recorder.lines.contains("Noise: 00"))
+        #expect(recorder.lines.filter { $0 == Sweeper.lowLineAdvice }.count == 1)
     }
 
     @Test func stopsWhenTheAdapterDoesNotEcho() throws {
