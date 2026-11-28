@@ -4,6 +4,13 @@ A native macOS port of [khubik2/pysweeper](https://github.com/khubik2/pysweeper)
 It emulates a JigKick service battery through a USB-TTL adapter, so a PSP-1000, 2000 or 3000 boots
 a Magic Memory Stick in service mode, for example to unbrick it.
 
+## Download
+
+Get the app from [Releases](https://github.com/Cold23/BaryonSweeper/releases/latest). It runs on
+macOS 14 or later, on Apple Silicon and Intel. The app is not notarized, so the first time you open
+it, macOS blocks it: open **System Settings → Privacy & Security** and click **Open Anyway**. The
+release notes explain this step by step.
+
 ## Build
 
 You need macOS 14 or later and the Xcode Command Line Tools.
@@ -103,4 +110,4 @@ Status: unbricked a real PSP-3000 (date code 9B) with a CP2102 adapter; see
   contributors listed in the app's About window. Ported in `Sources/SweeperCore`.
 - Icon: drawn for this port from the SF Symbol `bolt.batteryblock.fill`.
 
-pysweeper has no license file, so ask its authors before you publish this port.
+pysweeper has no license file, so this port does not have one either.
