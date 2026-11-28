@@ -13,7 +13,8 @@ fi
 VERSION=$VERSION scripts/build-app.sh
 OUT=dist/release
 rm -rf "$OUT" && mkdir -p "$OUT"
-ditto -c -k --keepParent "dist/Baryon Sweeper.app" "$OUT/Baryon-Sweeper-$VERSION.zip"
+# Without extended attributes, the zip holds no ._ metadata files. The code signature does not use them.
+ditto -c -k --norsrc --noextattr --noqtn --noacl --keepParent "dist/Baryon Sweeper.app" "$OUT/Baryon-Sweeper-$VERSION.zip"
 (cd "$OUT" && shasum -a 256 *.zip > SHA256SUMS.txt)
 sed "s/@VERSION@/$VERSION/g" scripts/release-notes.md > "$OUT/notes.md"
 gh release create "v$VERSION" --target main --title "Baryon Sweeper $VERSION" \
